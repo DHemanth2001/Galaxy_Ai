@@ -1,0 +1,12 @@
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "**.transloadit.com" },
+      { protocol: "https", hostname: "**.clerk.com" },
+    ],
+  },
+};
+
+export default nextConfig;
