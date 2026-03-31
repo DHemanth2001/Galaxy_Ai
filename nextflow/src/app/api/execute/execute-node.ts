@@ -42,10 +42,12 @@ const handleUploadVideoNode: NodeHandler = async (node) => {
 // ── LLM Node ───────────────────────────────────────────────
 // Calls the Gemini API with the configured model / prompts.
 const handleLLMNode: NodeHandler = async (node, inputs) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY is not configured");
+  const apiKey = process.env.GOOGLE_AI_API_KEY || process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GOOGLE_AI_API_KEY is not configured");
 
-  const model = node.data?.model || "gemini-2.0-flash";
+  let model = node.data?.model || "gemini-2.5-flash";
+  if (model.includes("gemini-1.5-pro")) model = "gemini-2.5-pro";
+  if (model.includes("gemini-1.5-flash")) model = "gemini-2.5-flash";
   const systemPrompt =
     inputs["system_prompt"] || node.data?.systemPrompt || "";
   const userMessage =
@@ -62,16 +64,27 @@ const handleLLMNode: NodeHandler = async (node, inputs) => {
   // If there are connected images, include them
   const imageUrl = inputs["images"];
   if (imageUrl && imageUrl.startsWith("http")) {
-    parts.push({
-      inline_data: {
-        mime_type: "image/jpeg",
-        data: imageUrl, // For remote URLs, Gemini needs base64 or fileData; we send as text reference
-      },
-    });
+    try {
+      const imgRes = await fetch(imageUrl);
+      if (!imgRes.ok) throw new Error(`Failed to fetch image: ${imgRes.statusText}`);
+      const arrayBuffer = await imgRes.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      const base64Data = buffer.toString("base64");
+      
+      parts.push({
+        inline_data: {
+          mime_type: imgRes.headers.get("content-type") || "image/jpeg",
+          data: base64Data,
+        },
+      });
+    } catch (err) {
+      console.error("Image processing error:", err);
+      parts.push({ text: `[Image at ${imageUrl} failed to process]` });
+    }
   }
 
   const requestBody: any = {
-    contents: [{ parts }],
+    contents: [{ role: "user", parts }],
   };
 
   if (systemPrompt) {

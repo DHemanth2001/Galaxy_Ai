@@ -91,7 +91,7 @@ export function LeftSidebar() {
   return (
     <div
       className={cn(
-        "h-full bg-white border-r border-gray-200 transition-all duration-300 flex flex-col",
+        "h-full bg-white border-r border-gray-200 transition-all duration-300 flex flex-col shrink-0",
         leftSidebarOpen ? "w-[260px]" : "w-[52px]"
       )}
     >

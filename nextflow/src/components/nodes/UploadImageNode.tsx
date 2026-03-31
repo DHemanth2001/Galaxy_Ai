@@ -19,12 +19,16 @@ export function UploadImageNode({ id, data }: NodeProps<UploadImageNodeData>) {
     input.onchange = async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
-      // For now, create a local URL preview
-      const url = URL.createObjectURL(file);
-      updateNodeData(id, {
-        imageUrl: url,
-        fileName: file.name,
-      } as Partial<UploadImageNodeData>);
+      
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        updateNodeData(id, {
+          imageUrl: base64String,
+          fileName: file.name,
+        } as Partial<UploadImageNodeData>);
+      };
+      reader.readAsDataURL(file);
     };
     input.click();
   }, [id, updateNodeData]);

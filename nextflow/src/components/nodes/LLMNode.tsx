@@ -11,9 +11,9 @@ import { useWorkflowStore } from "@/store/workflow-store";
 import { LLMNodeData } from "@/types/workflow";
 
 const GEMINI_MODELS = [
+  { value: "gemini-2.5-pro", label: "Gemini 2.5 Pro" },
+  { value: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
   { value: "gemini-2.0-flash", label: "Gemini 2.0 Flash" },
-  { value: "gemini-1.5-flash", label: "Gemini 1.5 Flash" },
-  { value: "gemini-1.5-pro", label: "Gemini 1.5 Pro" },
 ];
 
 export function LLMNode({ id, data }: NodeProps<LLMNodeData>) {
@@ -46,7 +46,7 @@ export function LLMNode({ id, data }: NodeProps<LLMNodeData>) {
         <label className="text-xs text-[var(--muted-foreground)]">Model</label>
         <Select
           value={llmData.model || "gemini-2.0-flash"}
-          onValueChange={(val) => updateNodeData(id, { model: val })}
+          onValueChange={(val: string) => updateNodeData(id, { model: val })}
         >
           <SelectTrigger className="h-8 text-xs">
             <SelectValue />
